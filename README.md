@@ -45,8 +45,8 @@ actualizarla o borrarla no los toca.
 
 ## Actualizar
 
-**Ajustes → Actualizar**. Hace falta escribir ahí el repositorio de GitHub de donde se bajan las versiones
-(tiene que ser público). Si la versión nueva no arranca, la app vuelve sola a la anterior.
+**Ajustes → Actualizar**. Las versiones se bajan de https://github.com/terabyteesquel-lab/audiolibros
+(se puede cambiar ahí mismo). Si la versión nueva no arranca, la app vuelve sola a la anterior.
 
 ## Si algo no anda
 

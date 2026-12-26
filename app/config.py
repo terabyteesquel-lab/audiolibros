@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 VERSION: str = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 
-DEFAULTS = {"voice": "es-AR-ElenaNeural", "rate": 0, "repository": "", "cloud": ""}
+DEFAULTS = {"voice": "es-AR-ElenaNeural", "rate": 0, "repository": "terabyteesquel-lab/audiolibros", "cloud": ""}
 
 
 def documents_folder() -> Path:

@@ -1,6 +1,7 @@
 # Estado de Audiolibros
 
-**Versión 1.1.0 (26/12/2026):** suma Google Drive. Anda de punta a punta. Sin publicar: no tiene repositorio en GitHub todavía.
+**Versión 1.1.0 (26/12/2026):** suma Google Drive. Anda de punta a punta. Publicada en
+https://github.com/terabyteesquel-lab/audiolibros (repositorio público, ya cargado en Ajustes de fábrica).
 
 ## Qué es
 
@@ -32,9 +33,13 @@ App local para Windows: PDF → un MP3 por capítulo con voz argentina (edge-tts
 - **Las viñetas de un cómic no se reordenan**: sólo se tocan las dos columnas cuando el PDF las trae mezcladas.
 - En Windows el antivirus retiene archivos recién escritos: siempre usar `config.replace_file` y `config.discard`.
 
+## Publicar una versión
+
+Subir el número en `pyproject.toml`, `uv lock`, commitear, `git push` y `publicar.py novedades.md`. El repositorio es
+público: nunca commitear PDF, MP3 ni datos personales. Los commits usan el mail "noreply" de GitHub.
+
 ## Pendiente
 
-- Crear el repositorio público y publicar la 1.1.0 (`publicar.py`), para que ande el botón Actualizar.
 - Que Walter pruebe la descarga en su celular, desde Drive y por wifi.
 - Segunda etapa: OCR para PDF escaneados.
 

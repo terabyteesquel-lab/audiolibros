@@ -59,6 +59,7 @@ def test_otra_pagina_no_puede_manejar_la_app(client):
 
 
 def test_actualizar_sin_repositorio_avisa(client):
+    client.put("/api/ajustes", json={"repository": ""})
     answer = client.get("/api/actualizacion")
     assert answer.status_code == 409 and "repositorio" in answer.json()["detail"]
 
