@@ -1,6 +1,6 @@
 # Estado de Audiolibros
 
-**Versión 1.0.0 (26/12/2026).** Anda de punta a punta. Sin publicar: no tiene repositorio en GitHub todavía.
+**Versión 1.1.0 (26/12/2026):** suma Google Drive. Anda de punta a punta. Sin publicar: no tiene repositorio en GitHub todavía.
 
 ## Qué es
 
@@ -23,6 +23,10 @@ App local para Windows: PDF → un MP3 por capítulo con voz argentina (edge-tts
   servicio, se detiene a los 8 intentos y se puede reanudar.
 - **El celular entra por otro servidor**, que se prende sólo al tocar "Pasar al celular" y entrega sólo ese libro a
   quien tenga el código del QR. La app en sí no se ve desde la red.
+- **Nube = Google Drive para computadoras** (1.1.0). A Walter no le gustó el QR con ZIP: quiere bajar los libros desde
+  cualquier celular. La app copia a `Audiolibros` dentro del disco de Drive y Drive sube solo. Se descartó la API de
+  Google (pide registrar la app, claves y permisos) y Firebase/Supabase (otro servicio que mantener). Sólo borra de la
+  nube archivos que puso la app; borrar un libro en la PC no toca la copia. El QR queda como segunda opción.
 - **Actualizar** baja `audiolibros.zip` de la última release, comprueba la huella que informa GitHub y lo instala
   `lanzador.py` con la app cerrada. Si la nueva no arranca, vuelve a la anterior.
 - **Las viñetas de un cómic no se reordenan**: sólo se tocan las dos columnas cuando el PDF las trae mezcladas.
@@ -30,13 +34,13 @@ App local para Windows: PDF → un MP3 por capítulo con voz argentina (edge-tts
 
 ## Pendiente
 
-- Crear el repositorio público y publicar la 1.0.0 (`publicar.py`), para que ande el botón Actualizar.
-- Probar la descarga desde el celular de Walter (el permiso del firewall lo tiene que dar él).
+- Crear el repositorio público y publicar la 1.1.0 (`publicar.py`), para que ande el botón Actualizar.
+- Que Walter pruebe la descarga en su celular, desde Drive y por wifi.
 - Segunda etapa: OCR para PDF escaneados.
 
 ## Probado el 26/12/2026
 
-- 42 pruebas automáticas (`tests/`): limpieza, capítulos, reanudación, app.
+- 46 pruebas automáticas (`tests/`): limpieza, capítulos, reanudación, app, nube.
 - Cómic de 125 páginas de Walter, completo, con voz real; corte brusco a mitad de la generación y siguió sola.
 - Instalación desde cero en una carpeta con espacios y eñes (71 s).
 - Actualización con un GitHub simulado: versión buena, archivo alterado y versión que no arranca.

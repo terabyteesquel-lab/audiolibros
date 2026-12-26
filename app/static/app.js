@@ -255,8 +255,10 @@ function drawBook() {
     <div class="row">
       ${waiting.length ? `<button class="primary" id="go">${label}</button>` : ""}
       ${book.status === "pausado" || book.status === "error" ? `<button id="cancel" class="danger">Cancelar</button>` : ""}
-      ${book.done ? `<button id="listen" class="${waiting.length ? "" : "primary"}">${book.position ? "Seguir escuchando" : "Escuchar"}</button><button id="phone">Pasar al celular</button>` : ""}
+      ${book.done ? `<button id="listen" class="${waiting.length ? "" : "primary"}">${book.position ? "Seguir escuchando" : "Escuchar"}</button>${book.cloud.current ? "" : `<button id="cloud">Guardar en Google Drive</button>`}<button id="phone">Pasar por wifi</button>` : ""}
     </div>
+    ${book.cloud.error ? `<p class="notice bad" style="margin:12px 0 0">${esc(book.cloud.error)}</p>` : ""}
+    ${book.done && book.cloud.current ? `<p class="small" style="margin:12px 0 0"><b>Está en tu Google Drive.</b> En el celular: app Drive → carpeta Audiolibros → este libro. Mantené apretado un capítulo, tocá los demás y elegí Descargar.</p>` : ""}
     ${waiting.length && book.done ? `<p class="soft small" style="margin:10px 0 0">Listos: ${book.list.filter((c) => c.include && c.current).length} de ${book.chapters}. Falta generar ${plural(waiting.length, "capítulo", "capítulos")}.</p>` : ""}
     ${book.list.some((c) => c.include) ? "" : "<p>No hay ningún capítulo tildado.</p>"}`;
   drawLive();
@@ -307,9 +309,19 @@ function wireBook() {
   });
   on("#listen", () => listen(book));
   on("#phone", showPhone);
+  on("#cloud", async () => {
+    const s = await api("ajustes");
+    if (!s.cloud) {
+      if (!s.accounts.length) throw new Error("Para usar la nube hay que tener instalado Google Drive para computadoras en esta PC.");
+      const chosen = await chooseAccount(s.accounts);
+      if (!chosen) return;
+      await api("ajustes", { method: "PUT", json: { cloud: chosen } });
+    }
+    await send("nube", "Guardado. Google Drive lo está subiendo.");
+  });
   on("#folder", () => api(`libros/${id}/carpeta`, { method: "POST" }));
   on("#delete", async () => {
-    if (!await confirmDialog("¿Borrar este libro?", `Se borran “${book.title}” y sus MP3 de esta computadora. No se puede deshacer.`, "Sí, borrar")) return;
+    if (!await confirmDialog("¿Borrar este libro?", `Se borran “${book.title}” y sus MP3 de esta computadora. No se puede deshacer.${book.cloud.folder ? " La copia de Google Drive no se toca." : ""}`, "Sí, borrar")) return;
     if (playing?.book.id === id) closePlayer();
     await api(`libros/${id}`, { method: "DELETE" });
     await refresh();
@@ -352,9 +364,19 @@ async function showText(chapter) {
   });
 }
 
+function chooseAccount(accounts) {
+  return new Promise((resolve) => {
+    openDialog(`<h2>¿En qué cuenta de Google Drive?</h2><p>La app la recuerda, y desde ahora guarda ahí cada libro al terminarlo.</p>
+      <div class="row">${accounts.map((a, i) => `<button class="primary" data-account="${i}">${esc(a.name)}</button>`).join("")}<button id="no">Volver</button></div>`);
+    dialog.querySelectorAll("[data-account]").forEach((b) => { b.onclick = () => { closeDialog(); resolve(accounts[b.dataset.account].path); }; });
+    $("#no").onclick = () => { closeDialog(); resolve(null); };
+    dialog.addEventListener("close", () => resolve(null), { once: true });
+  });
+}
+
 async function showPhone() {
   const { url, qr } = await api(`libros/${book.id}/celular`, { method: "POST" });
-  openDialog(`<h2>Pasar al celular</h2>
+  openDialog(`<h2>Pasar al celular por wifi</h2>
     <div class="qr">${qr.slice(qr.indexOf("<svg"))}</div>
     <p style="text-align:center"><code>${esc(url)}</code></p>
     <ol class="steps">
@@ -471,6 +493,13 @@ async function showSettings() {
       </div>
       <div class="row"><button class="primary" id="save">Guardar</button><button id="sample">Escuchar una muestra</button></div>
     </section>
+    <section class="card"><h2>Google Drive</h2>
+      <p>Cada libro terminado se copia a la carpeta <b>Audiolibros</b> de tu Drive, para bajarlo desde cualquier celular con esa cuenta.</p>
+      ${s.accounts.length || s.cloud ? `<label class="field">Cuenta<br><select id="cloud-account"><option value="">No guardar en la nube</option>
+        ${s.accounts.map((a) => `<option value="${esc(a.path)}" ${a.path === s.cloud ? "selected" : ""}>${esc(a.name)}</option>`).join("")}
+        ${s.cloud && !s.accounts.some((a) => a.path === s.cloud) ? `<option value="${esc(s.cloud)}" selected>${esc(s.cloud)} (Drive está cerrado)</option>` : ""}</select></label>`
+        : `<p class="notice">No encontré Google Drive en esta PC. Instalá “Google Drive para computadoras” y entrá con tu cuenta.</p>`}
+    </section>
     <section class="card"><h2>Actualización</h2>
       <p>Versión instalada: <b>${esc(state.version)}</b></p>
       <label class="field">Repositorio de GitHub<input type="text" id="repo" value="${esc(s.repository)}" placeholder="usuario/nombre"></label>
@@ -483,6 +512,8 @@ async function showSettings() {
   const values = () => ({ voice: $("#voice").value, rate: Number($("#rate").value) });
   $("#save").onclick = (e) => busy(e.target, async () => { await api("ajustes", { method: "PUT", json: values() }); toast("Ajustes guardados."); });
   $("#sample").onclick = (e) => busy(e.target, async () => playSample(await api("muestra", { json: values() })));
+  const account = $("#cloud-account");
+  if (account) account.onchange = () => busy(account, async () => { await api("ajustes", { method: "PUT", json: { cloud: account.value } }); toast(account.value ? "Listo: los libros se van a guardar en esa cuenta." : "Ya no se guardan en la nube."); });
   const saveRepo = async () => {
     const saved = await api("ajustes", { method: "PUT", json: { repository: $("#repo").value } });
     $("#repo").value = saved.repository;
@@ -530,7 +561,10 @@ function showHelp() {
     <li><b>Revisá los capítulos.</b> Destildá los que no quieras, cambiales el nombre o tocá “Texto” para corregir lo que se va a leer.</li>
     <li><b>Elegí la voz y la velocidad</b>, y tocá “Escuchar una muestra”.</li>
     <li><b>Tocá “Generar el audiolibro”.</b> Necesita internet. Podés pausar, y si se corta la luz o cerrás la app, sigue desde donde quedó.</li>
-    <li><b>Escuchalo acá</b> (recuerda por dónde ibas) o tocá <b>“Pasar al celular”</b>.</li></ol></section>
+    <li><b>Escuchalo acá</b> (recuerda por dónde ibas) o bajalo en el celular.</li></ol></section>
+    <section class="card"><h2>Escucharlo en el celular</h2>
+    <p><b>Con Google Drive.</b> Elegí tu cuenta en Ajustes una sola vez. Cada libro terminado se sube solo. En cualquier celular con esa cuenta: app Drive → carpeta Audiolibros → el libro. Mantené apretado un capítulo, tocá los demás y elegí Descargar. No hay que descomprimir nada.</p>
+    <p><b>Por wifi, sin nube.</b> Tocá “Pasar por wifi” y escaneá el código.</p></section>
     <section class="card"><h2>Si algo no anda</h2>
     <p><b>“El PDF está escaneado”.</b> Las páginas son fotos y no hay texto para leer. Buscá otra versión del libro.</p>
     <p><b>El celular no abre el enlace.</b> Fijate que esté en el mismo wifi, no con datos móviles, y que hayas permitido el acceso cuando preguntó Windows.</p>

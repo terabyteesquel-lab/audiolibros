@@ -16,13 +16,24 @@ Si Windows muestra "Windows protegió su PC", tocá **Más información → Ejec
 2. Arrastrá un PDF.
 3. Revisá los capítulos: podés destildarlos, renombrarlos o corregir el texto.
 4. Elegí la voz y la velocidad, y tocá **Generar el audiolibro**.
-5. Escuchalo ahí mismo o tocá **Pasar al celular**.
+5. Escuchalo ahí mismo o bajalo en el celular.
 
 Para cerrar la app, cerrá la ventana negra. Si estaba generando un libro, sigue sola la próxima vez que la abras.
 
-## Pasar un libro al celular
+## Escuchar en el celular, con Google Drive
 
-El celular tiene que estar en el mismo wifi que la PC. Tocá **Pasar al celular**, apuntá la cámara al código QR y
+Hace falta tener **Google Drive para computadoras** instalado en la PC, con tu cuenta.
+
+1. En la app, **Ajustes → Google Drive**, elegí la cuenta. Es una sola vez: desde ahí, cada libro terminado se sube solo.
+2. Para un libro que ya estaba hecho, abrilo y tocá **Guardar en Google Drive**.
+3. En cualquier celular con esa cuenta, abrí la app **Drive → Audiolibros** y entrá al libro.
+4. Mantené apretado un capítulo, tocá los demás y elegí **Descargar**. No hay que descomprimir nada.
+
+La PC tiene que quedar prendida hasta que Drive termine de subir. Borrar un libro en la app no borra la copia de Drive.
+
+## Pasar un libro por wifi, sin nube
+
+El celular tiene que estar en el mismo wifi que la PC. Tocá **Pasar por wifi**, apuntá la cámara al código QR y
 descargá el ZIP. Después, en la app Archivos del celular, tocá el ZIP y elegí **Extraer**.
 
 La primera vez Windows pregunta por el firewall: tocá **Permitir acceso**. Sin eso, el celular no puede abrir la página.

@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import audio, config, phone, updater
+from . import audio, cloud, config, phone, updater
 from .library import Book, Library
 from .pdf_text import PdfError
 from .voice import VoiceError, get_engine
@@ -30,7 +30,7 @@ LOCAL = {"127.0.0.1", "localhost", "testserver"}
 
 engine = get_engine()
 library = Library(config.data_dir())
-worker = Worker(library, engine)
+worker = Worker(library, engine, on_finish=cloud.save_if_enabled)
 server: uvicorn.Server | None = None
 exit_code = 0
 
@@ -80,6 +80,12 @@ def get_chapter(book: Book, chapter_id: str) -> dict:
         raise HTTPException(404, "Ese capítulo no está.") from None
 
 
+def detail(book: Book) -> dict:
+    saved = book.data.get("cloud") or {}
+    return book.detail() | {"cloud": {"folder": saved.get("folder"), "current": cloud.up_to_date(book),
+                                      "error": book.data.get("cloud_error", "")}}
+
+
 def editable(book: Book) -> None:
     if book.data["status"] in ("generando", "cola"):
         raise HTTPException(409, "El libro se está generando. Pausalo para cambiarlo.")
@@ -96,19 +102,22 @@ def state() -> dict:
 
 @app.get("/api/ajustes")
 def settings() -> dict:
-    return config.load_settings() | {"folder": str(config.data_dir())}
+    return config.load_settings() | {"folder": str(config.data_dir()), "accounts": cloud.accounts()}
 
 
 class Settings(BaseModel):
     voice: str | None = None
     rate: int | None = Field(None, ge=-50, le=100)
     repository: str | None = None
+    cloud: str | None = None
 
 
 @app.put("/api/ajustes")
 def change_settings(body: Settings) -> dict:
     if body.voice is not None and body.voice not in engine.voices:
         raise HTTPException(422, "Esa voz no existe.")
+    if body.cloud and body.cloud not in [a["path"] for a in cloud.accounts()]:
+        raise HTTPException(422, "Esa cuenta de Google Drive no está conectada en esta PC.")
     try:
         return config.save_settings(body.model_dump())
     except ValueError as exc:
@@ -125,7 +134,7 @@ def add_book(file: UploadFile = File(), password: str = Form("")):
             shutil.copyfileobj(file.file, f)
         book = library.create(path, file.filename or "libro.pdf", password or None,
                               datetime.now().isoformat(timespec="seconds"))
-        return book.detail()
+        return detail(book)
     except PdfError as exc:
         return JSONResponse({"detail": exc.message, "code": exc.code}, 422)
     finally:
@@ -134,7 +143,7 @@ def add_book(file: UploadFile = File(), password: str = Form("")):
 
 @app.get("/api/libros/{book_id}")
 def show_book(book_id: str) -> dict:
-    return get_book(book_id).detail()
+    return detail(get_book(book_id))
 
 
 class ChapterEdit(BaseModel):
@@ -173,7 +182,7 @@ def edit_book(book_id: str, body: BookEdit) -> dict:
     except PermissionError as exc:
         book.save()
         raise HTTPException(409, "Un MP3 de este libro está abierto en otro programa. Cerralo y probá de nuevo.") from exc
-    return book.detail()
+    return detail(book)
 
 
 @app.delete("/api/libros/{book_id}")
@@ -204,7 +213,7 @@ def write_text(book_id: str, chapter_id: str, body: Text) -> dict:
     editable(book)
     book.set_text(get_chapter(book, chapter_id), body.text)
     book.save()
-    return book.detail()
+    return detail(book)
 
 
 @app.post("/api/libros/{book_id}/{action}")
@@ -223,6 +232,16 @@ async def control(book_id: str, action: str) -> dict:
             return phone.share(book)
         except OSError as exc:
             raise HTTPException(409, str(exc)) from exc
+    elif action == "nube":
+        editable(book)
+        if not phone.ready(book):
+            raise HTTPException(409, "Este libro todavía no tiene audio para guardar.")
+        try:
+            await asyncio.to_thread(cloud.save, book)
+        except OSError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        book.data["cloud_error"] = ""
+        book.save()
     elif action == "carpeta":
         os.startfile(book.folder)
     else:

@@ -11,6 +11,7 @@ import asyncio
 import json
 import time
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 
 from . import audio, config
@@ -23,8 +24,10 @@ GAP = 0.5  # respiro entre pedidos, para no saturar el servicio
 
 
 class Worker:
-    def __init__(self, library: Library, engine: VoiceEngine, waits: tuple[float, ...] = WAITS, gap: float = GAP):
+    def __init__(self, library: Library, engine: VoiceEngine, waits: tuple[float, ...] = WAITS, gap: float = GAP,
+                 on_finish: Callable[[Book], None] = lambda book: None):
         self.library, self.engine, self.waits, self.gap = library, engine, waits, gap
+        self.on_finish = on_finish
         self.queue: list[str] = []
         self.current: str | None = None
         self.task: asyncio.Task | None = None
@@ -80,6 +83,8 @@ class Worker:
         try:
             self._status(book, "generando")
             await self.generate(book)
+            self.progress["message"] = "Copiando a la nube…"
+            await asyncio.to_thread(self.on_finish, book)
             self._status(book, "terminado")
         except asyncio.CancelledError:
             pass  # el estado lo pone quien canceló
