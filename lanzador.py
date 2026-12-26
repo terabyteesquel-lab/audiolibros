@@ -114,7 +114,7 @@ def main() -> None:
         return
     updated = install_update()  # por si la PC se apagó justo antes de instalar
     while True:
-        print("  Abriendo Audiolibros…")
+        print("  Abriendo Audiolibros… (tarda unos 15 segundos)", flush=True)
         env = os.environ | {"AUDIOLIBROS_PUERTO": str(port), "AUDIOLIBROS_LANZADOR": "1", "PYTHONUTF8": "1"}
         process = subprocess.Popen([str(PYTHON), "-m", "app.main"], cwd=ROOT, env=env)
         limit = time.time() + 90
