@@ -38,6 +38,16 @@ App local para Windows: PDF → un MP3 por capítulo con voz argentina (edge-tts
 Subir el número en `pyproject.toml`, `uv lock`, commitear, `git push` y `publicar.py novedades.md`. El repositorio es
 público: nunca commitear PDF, MP3 ni datos personales. Los commits usan el mail "noreply" de GitHub.
 
+## Versión en la nube (en marcha desde el 26/12/2026)
+
+Pedido: usarla desde el celular, con base de datos en la nube. Plan: Firebase (proyecto `audiolibros-terabyte`), web
+instalable, entrada con Google, conversión en Cloud Run reutilizando `pdf_text`, `chapters`, `audio` y `voice`.
+Archivos en una región de Estados Unidos: sólo ahí hay 5 GB gratis.
+
+- **Voz desde la nube: anda en GitHub Actions.** 4 servidores a la vez, 80 fragmentos de 2.176 letras, 0 fallas,
+  17 s de promedio cada uno (unos 2,5 min de audio). Cortada a mano en el 20 de 25 de cada servidor.
+- Falta: plan Blaze (lo activa Walter), repetir la prueba en servidores de Google y recién ahí construir la app.
+
 ## Pendiente
 
 - Que Walter pruebe la descarga en su celular, desde Drive y por wifi.
