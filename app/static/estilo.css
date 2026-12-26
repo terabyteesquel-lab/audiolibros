@@ -95,6 +95,7 @@ code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
 .p-main { flex: 1 1 320px; min-width: 0; }
 .p-title { display: flex; gap: 10px; white-space: nowrap; overflow: hidden; }
 .p-title > * { overflow: hidden; text-overflow: ellipsis; }
+.p-title b { flex: 0 0 auto; max-width: 65%; }
 .p-title span { opacity: .8; }
 .p-bar { display: flex; gap: 10px; align-items: center; font-size: 15px; font-variant-numeric: tabular-nums; }
 .p-bar input { flex: 1; min-width: 80px; accent-color: #ff6600; }
