@@ -64,6 +64,7 @@ class Book:
     def set_text(self, chapter: dict, text: str) -> None:
         (self.work / "textos" / f"{chapter['id']}.txt").write_text(text, encoding="utf-8")
         chapter["chars"] = len(text)
+        chapter["estimate"] = round(audio.estimate_seconds(text))
 
     # -- estado del audio ----------------------------------------------------
 
@@ -145,7 +146,7 @@ class Book:
             "pages": self.data["pages"], "method": self.data["method"], "warnings": self.data["warnings"],
             "list": [{
                 "id": c["id"], "title": c["title"], "include": c["include"], "chars": c["chars"],
-                "minutes": c["chars"] / (13.6 * 60 * rate), "ready": self.audio_path(c) is not None,
+                "minutes": c.get("estimate", c["chars"] / 12) / 60 / rate, "ready": self.audio_path(c) is not None,
                 "current": self.is_done(c), "duration": c.get("duration", 0),
             } for c in self.chapters],
         }
@@ -177,7 +178,8 @@ class Library:
             save_cover(pdf, folder / "portada.jpg", password)
             listed = []
             for n, chapter in enumerate(chapters, 1):
-                item = {"id": f"c{n:03d}", "title": chapter.title, "include": chapter.include, "chars": len(chapter.text)}
+                item = {"id": f"c{n:03d}", "title": chapter.title, "include": chapter.include, "chars": len(chapter.text),
+                        "estimate": round(audio.estimate_seconds(chapter.text))}
                 (folder / WORK / "textos" / f"{item['id']}.txt").write_text(chapter.text, encoding="utf-8")
                 listed.append(item)
             config.write_json(folder / "libro.json", {

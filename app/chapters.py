@@ -5,9 +5,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from .audio import estimate_seconds
 from .pdf_text import CHAPTER_WORD, Document, Paragraph, normalize_key
 
-CHARS_PER_MINUTE = 13.6 * 60  # medido con la voz de Elena a velocidad normal
 PART_MINUTES = 30
 
 NAMED = re.compile(
@@ -202,7 +202,7 @@ def from_headings(doc: Document) -> list[tuple[int, str]]:
 def from_big_titles(doc: Document, skip: set[int]) -> list[tuple[int, str]]:
     """Sin la palabra "capítulo": el tamaño de letra grande que más se repite."""
     items = doc.paragraphs
-    total = sum(len(p.text) for p in items)
+    total = sum(estimate_seconds(p.text) for p in items)
     by_size: dict[int, list[int]] = {}
     for i, p in enumerate(items):
         if p.size > doc.body_size * 1.25 and len(p.text) < 100 and p.page not in skip and re.search(r"[^\W\d]{2}", p.text):
@@ -210,7 +210,7 @@ def from_big_titles(doc: Document, skip: set[int]) -> list[tuple[int, str]]:
     for size in sorted(by_size, reverse=True):
         found = by_size[size]
         # Si salen más de uno cada dos minutos son subtítulos, no capítulos.
-        if len(found) >= 3 and total / len(found) > 2 * CHARS_PER_MINUTE:
+        if len(found) >= 3 and total / len(found) > 120:
             return [(i, items[i].text) for i in found]
     return []
 
@@ -218,17 +218,17 @@ def from_big_titles(doc: Document, skip: set[int]) -> list[tuple[int, str]]:
 # ----------------------------------------------------------------- partes --
 
 def split_parts(items: list[Paragraph], minutes: float = PART_MINUTES) -> list[Chapter]:
-    limit = minutes * CHARS_PER_MINUTE
-    total = sum(len(p.text) for p in items)
-    count = max(1, round(total / limit))
+    lengths = [estimate_seconds(p.text) for p in items]
+    total = sum(lengths)
+    count = max(1, round(total / (minutes * 60)))
     target = total / count  # partes parejas, sin una última de dos minutos
     parts: list[list[str]] = [[]]
     done = 0
-    for p in items:
+    for p, seconds in zip(items, lengths):
         if parts[-1] and done >= target * len(parts) and len(parts) < count:
             parts.append([])
         parts[-1].append(p.text)
-        done += len(p.text)
+        done += seconds
     if len(parts) == 1:
         return [Chapter("Libro completo", "\n\n".join(parts[0]))]
     return [Chapter(f"Parte {n}", "\n\n".join(texts)) for n, texts in enumerate(parts, 1)]

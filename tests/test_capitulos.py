@@ -2,7 +2,8 @@ import re
 
 from conftest import PROSE, prose_lines
 
-from app.chapters import CHARS_PER_MINUTE, split_chapters, split_parts
+from app.audio import estimate_seconds
+from app.chapters import split_chapters, split_parts
 from app.pdf_text import Paragraph, read_pdf
 
 
@@ -51,7 +52,7 @@ def test_sin_capitulos_divide_en_partes(pdf):
 def test_partes_de_media_hora():
     items = [Paragraph(PROSE.strip(), n, 11) for n in range(400)]
     parts = split_parts(items)
-    minutes = [len(p.text) / CHARS_PER_MINUTE for p in parts]
+    minutes = [estimate_seconds(p.text) / 60 for p in parts]
     assert len(parts) > 2 and all(24 < m < 36 for m in minutes)
     assert "\n\n".join(p.text for p in parts) == "\n\n".join(i.text for i in items)
 

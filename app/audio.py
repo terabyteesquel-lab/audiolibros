@@ -18,7 +18,7 @@ from .voice import Sentence
 SAMPLE_RATE = 24_000  # la calidad en que entrega el audio el servicio
 BYTES_PER_SECOND = SAMPLE_RATE * 2
 # La voz ya hace ~1 s entre oraciones; esto se SUMA entre párrafos.
-PARAGRAPH_PAUSE = 0.6
+PARAGRAPH_PAUSE = 0.35
 MAX_CHARS = 2400  # unos 3 minutos: pocas conexiones y poco que rehacer si se corta
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -88,6 +88,14 @@ def split_chunks(text: str, limit: int = MAX_CHARS) -> list[str]:
     if current:
         chunks.append(current)
     return chunks
+
+
+def estimate_seconds(text: str) -> float:
+    """Cuánto va a durar leído a velocidad normal. Los números salen de medir
+    audio real de Elena; contar sólo letras falla en los diálogos cortos."""
+    paragraphs = [p for p in text.split("\n") if speakable(p)]
+    sentences = sum(len(split_sentences(p)) for p in paragraphs)
+    return len(text) / 16.5 + 0.95 * sentences + PARAGRAPH_PAUSE * len(paragraphs)
 
 
 def paragraph_starts(chunk: str, sentences: list[Sentence]) -> list[float]:

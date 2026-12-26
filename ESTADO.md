@@ -1,0 +1,42 @@
+# Estado de Audiolibros
+
+**Versión 1.0.0 (26/12/2026).** Anda de punta a punta. Sin publicar: no tiene repositorio en GitHub todavía.
+
+## Qué es
+
+App local para Windows: PDF → un MP3 por capítulo con voz argentina (edge-tts, gratis). Se instala con
+`instalar.bat` y se abre con `iniciar.bat`. Uso en `README.md`.
+
+## Decisiones y porqués
+
+- **Python y no TypeScript** (se aparta del stack estándar): lo pidió Walter, y edge-tts y PyMuPDF son de Python.
+- **uv baja su propio Python** a `.runtime/`. La PC de Walter no tenía Python (sólo el acceso directo de la Tienda).
+  No toca Windows ni pide permisos de administrador. La descarga de uv se comprueba con su huella SHA-256.
+- **ffmpeg viene en la librería `imageio-ffmpeg`**: no hay paso aparte.
+- **Los libros van en Documentos\Audiolibros**, fuera de la app: actualizar o reinstalar no los toca.
+- **Reanudar = mirar qué fragmentos ya están.** Cada fragmento se guarda con un nombre que sale de su texto, voz y
+  velocidad. No hay un "por dónde iba" que se pueda desincronizar, y corregir un párrafo rehace sólo ese pedazo.
+- **Los fragmentos se unen como sonido sin comprimir y se comprime una sola vez.** Pegar MP3 deja saltitos.
+- **La pausa entre párrafos se inserta a mano** (0,35 s): el servicio no distingue párrafo de oración (medido: ~1 s en
+  los dos). El punto exacto sale de las marcas de oración que manda el servicio y cae dentro del silencio.
+- **Un pedido por vez**, con medio segundo entre uno y otro. Sin internet reintenta siempre (5 s a 5 min); si falla el
+  servicio, se detiene a los 8 intentos y se puede reanudar.
+- **El celular entra por otro servidor**, que se prende sólo al tocar "Pasar al celular" y entrega sólo ese libro a
+  quien tenga el código del QR. La app en sí no se ve desde la red.
+- **Actualizar** baja `audiolibros.zip` de la última release, comprueba la huella que informa GitHub y lo instala
+  `lanzador.py` con la app cerrada. Si la nueva no arranca, vuelve a la anterior.
+- **Las viñetas de un cómic no se reordenan**: sólo se tocan las dos columnas cuando el PDF las trae mezcladas.
+- En Windows el antivirus retiene archivos recién escritos: siempre usar `config.replace_file` y `config.discard`.
+
+## Pendiente
+
+- Crear el repositorio público y publicar la 1.0.0 (`publicar.py`), para que ande el botón Actualizar.
+- Probar la descarga desde el celular de Walter (el permiso del firewall lo tiene que dar él).
+- Segunda etapa: OCR para PDF escaneados.
+
+## Probado el 26/12/2026
+
+- 42 pruebas automáticas (`tests/`): limpieza, capítulos, reanudación, app.
+- Cómic de 125 páginas de Walter, completo, con voz real; corte brusco a mitad de la generación y siguió sola.
+- Instalación desde cero en una carpeta con espacios y eñes (71 s).
+- Actualización con un GitHub simulado: versión buena, archivo alterado y versión que no arranca.
