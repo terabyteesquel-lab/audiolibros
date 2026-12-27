@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 import os
 import re
-import time
 import tomllib
 from pathlib import Path
+
+from .archivos import discard, replace_file  # noqa: F401  (los usa el resto como config.…)
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION: str = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
@@ -33,26 +34,6 @@ def data_dir() -> Path:
     path = Path(custom) if custom else documents_folder() / "Audiolibros"
     path.mkdir(parents=True, exist_ok=True)
     return path
-
-
-def replace_file(source: Path, target: Path) -> None:
-    """Mueve un archivo. En Windows el antivirus lo puede tener agarrado un
-    instante recién escrito: se espera un poco antes de darlo por perdido."""
-    for wait in (0.05, 0.1, 0.2, 0.5, 1, 2):
-        try:
-            os.replace(source, target)
-            return
-        except PermissionError:
-            time.sleep(wait)
-    os.replace(source, target)
-
-
-def discard(path: Path) -> None:
-    """Borra un temporal. Si está ocupado lo deja: se limpia en la próxima vuelta."""
-    try:
-        path.unlink(missing_ok=True)
-    except OSError:
-        pass
 
 
 def write_json(path: Path, data: object) -> None:

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#39383d">
+<meta name="robots" content="noindex">
+<title>Audiolibros</title>
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icono-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#"><img src="/icono.svg" alt="" width="34" height="34"> Audiolibros</a>
+  <nav hidden><a href="#">Biblioteca</a><a href="#ayuda">Ayuda</a><a href="#ajustes">Ajustes</a></nav>
+</header>
+<div id="bars"></div>
+<main id="view"><p>Abriendo…</p></main>
+
+<section id="player" hidden aria-label="Reproductor">
+  <img id="p-cover" alt="">
+  <div class="p-main">
+    <div class="p-title"><b id="p-chapter"></b><span id="p-book"></span></div>
+    <div class="p-bar"><span id="p-now">0:00</span><input id="p-seek" type="range" min="0" max="1000" value="0" aria-label="Posición"><span id="p-total">0:00</span></div>
+  </div>
+  <div class="p-buttons">
+    <button id="p-prev" aria-label="Capítulo anterior">⏮</button>
+    <button id="p-back" aria-label="Atrás 15 segundos">−15</button>
+    <button id="p-play" class="primary" aria-label="Reproducir o pausar">▶</button>
+    <button id="p-fwd" aria-label="Adelante 30 segundos">+30</button>
+    <button id="p-next" aria-label="Capítulo siguiente">⏭</button>
+    <select id="p-speed" aria-label="Velocidad de reproducción">
+      <option value="0.8">0,8×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option>
+      <option value="1.3">1,3×</option><option value="1.5">1,5×</option><option value="2">2×</option>
+    </select>
+    <button id="p-close" aria-label="Cerrar el reproductor">✕</button>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
+</section>
+
+<dialog id="dialog"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js"></script>
+</body>
+</html>

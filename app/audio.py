@@ -12,7 +12,7 @@ import imageio_ffmpeg
 from mutagen.id3 import APIC, ID3, TALB, TCON, TIT2, TLAN, TPE1, TRCK
 from mutagen.mp3 import MP3
 
-from .config import discard, replace_file
+from .archivos import discard, replace_file
 from .voice import Sentence
 
 SAMPLE_RATE = 24_000  # la calidad en que entrega el audio el servicio

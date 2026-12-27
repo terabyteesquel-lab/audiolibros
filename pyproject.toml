@@ -16,6 +16,7 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest", "httpx"]
+nube = ["httpx", "cryptography", "google-cloud-firestore", "google-auth"]
 
 [tool.uv]
 package = false

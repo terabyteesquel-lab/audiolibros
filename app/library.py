@@ -4,28 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import shutil
 import threading
 import uuid
 from pathlib import Path
 
 from . import audio, config
+from .archivos import safe_name
 from .chapters import split_chapters
 from .pdf_text import read_pdf, save_cover, save_unlocked
 
 WORK = ".trabajo"  # textos y fragmentos: nada que haya que mirar a mano
-RESERVED = re.compile(r"^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$", re.I)
-
-
-def safe_name(name: str, limit: int = 80) -> str:
-    """Nombre válido en Windows. Los acentos y las eñes se quedan."""
-    name = re.sub(r'\s*[:/\\|]\s*', " - ", name)
-    name = re.sub(r'[<>"?*\x00-\x1f]', "", name)
-    name = re.sub(r"\s+", " ", name)[:limit].strip(" .-")
-    if not name or RESERVED.match(name):
-        name = f"Libro {name}".strip()
-    return name
 
 
 class Book:
