@@ -6,6 +6,7 @@ import hashlib
 import json
 import shutil
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -116,7 +117,12 @@ class Book:
             self.save()
 
     def clear_chunks(self) -> None:
-        shutil.rmtree(self.work / "fragmentos", ignore_errors=True)
+        folder = self.work / "fragmentos"
+        for wait in (0.1, 0.3, 1, 2, 0):  # el antivirus puede tener agarrado alguno un instante
+            shutil.rmtree(folder, ignore_errors=True)
+            if not folder.exists():
+                break
+            time.sleep(wait)
 
     def summary(self) -> dict:
         d = self.data

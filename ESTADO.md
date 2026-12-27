@@ -38,15 +38,23 @@ App local para Windows: PDF → un MP3 por capítulo con voz argentina (edge-tts
 Subir el número en `pyproject.toml`, `uv lock`, commitear, `git push` y `publicar.py novedades.md`. El repositorio es
 público: nunca commitear PDF, MP3 ni datos personales. Los commits usan el mail "noreply" de GitHub.
 
-## Versión en la nube (en marcha desde el 26/12/2026)
+## Versión en la nube (carpeta `nube/`, desde el 26/12/2026)
 
-Pedido: usarla desde el celular, con base de datos en la nube. Plan: Firebase (proyecto `audiolibros-terabyte`), web
-instalable, entrada con Google, conversión en Cloud Run reutilizando `pdf_text`, `chapters`, `audio` y `voice`.
-Archivos en una región de Estados Unidos: sólo ahí hay 5 GB gratis.
+https://audiolibros-terabyte.vercel.app — web instalable para usar desde cualquier celular. Se descartó Blaze (Walter no
+quiere poner tarjeta), y también convertir en GitHub Actions: sus reglas no permiten ese uso.
 
-- **Voz desde la nube: anda en GitHub Actions.** 4 servidores a la vez, 80 fragmentos de 2.176 letras, 0 fallas,
-  17 s de promedio cada uno (unos 2,5 min de audio). Cortada a mano en el 20 de 25 de cada servidor.
-- Falta: plan Blaze (lo activa Walter), repetir la prueba en servidores de Google y recién ahí construir la app.
+- **Reparto:** datos en Firestore (proyecto `audiolibros-terabyte`, plan gratis, São Paulo), PDF y MP3 en el Drive de
+  cada persona (permiso `drive.file`: sólo lo que crea la app), servidor y conversión en Vercel gratis (São Paulo).
+- **Mismo código que la PC** para leer el PDF, armar capítulos, voz y audio. `publicar.py` arma el paquete.
+- **Conversión por tandas** (`convertir.py`): Vercel corta a los 5 minutos, así que cada tanda trabaja ~3 y llama a la
+  siguiente. Los fragmentos quedan en Drive. Si una tanda se pierde, la vuelve a llamar la pantalla o el repaso diario.
+- **La base sólo la toca el servidor.** Entra únicamente quien figure en `PERMITIDOS` (variable de Vercel).
+- **Voz desde Vercel: probada**, 28 de 28 fragmentos bien, hasta 8 pedidos a la vez.
+- Probar en la PC sin cuentas: `python -m nube.local`. Pruebas contra la base real: `firebase emulators:exec --config
+  nube/firebase.json --only firestore --project demo-audiolibros "... pytest tests/test_en_la_nube.py -k firestore"`.
+- Publicar: subir `nube/version.json` (número y novedades) y `python -m nube.publicar`.
+- **Falta:** cargar las dos claves de Google (`python -m nube.claves`), y recién ahí probar en línea con un libro real:
+  el encadenado de tandas, la subida a Drive desde el celular y cuánto tarda en armar un capítulo largo.
 
 ## Pendiente
 
