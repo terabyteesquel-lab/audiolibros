@@ -37,6 +37,7 @@ button.danger { color: var(--danger-text); }
 :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 input[type=text], input[type=password], select, textarea { font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--control); border-radius: 8px; padding: 8px 10px; min-height: 44px; }
+select { max-width: 100%; }
 input[type=text], input[type=password], textarea { width: 100%; }
 input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
 label.field { display: block; font-weight: 600; font-size: 15px; }

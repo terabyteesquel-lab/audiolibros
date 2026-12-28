@@ -1,6 +1,6 @@
 # Estado de Audiolibros
 
-**Versión 1.2.0 (28/12/2026):** suma las voces Ava, Emma y Brian (la nube, 1.1.0). La 1.1.0 había sumado Google Drive. Anda de punta a punta. Publicada en
+**Versión 1.2.1 (28/12/2026):** suma las voces Ava, Emma y Brian (la nube, 1.1.1). La 1.1.0 había sumado Google Drive. Anda de punta a punta. Publicada en
 https://github.com/terabyteesquel-lab/audiolibros (repositorio público, ya cargado en Ajustes de fábrica).
 
 ## Qué es
