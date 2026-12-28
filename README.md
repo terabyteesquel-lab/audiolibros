@@ -15,7 +15,8 @@ Si Windows muestra "Windows protegió su PC", tocá **Más información → Ejec
 1. Doble clic en **`iniciar.bat`**. Se abre una ventana negra (no la cierres) y la app en el navegador.
 2. Arrastrá un PDF.
 3. Revisá los capítulos: podés destildarlos, renombrarlos o corregir el texto.
-4. Elegí la voz y la velocidad, y tocá **Generar el audiolibro**.
+4. Elegí la voz y la velocidad, y tocá **Generar el audiolibro**. Elena y Tomás son argentinos y rápidos; Ava, Emma y
+   Brian son más nuevas, sin tonada argentina, y tardan bastante más.
 5. Escuchalo ahí mismo o bajalo en el celular.
 
 Para cerrar la app, cerrá la ventana negra. Si estaba generando un libro, sigue sola la próxima vez que la abras.

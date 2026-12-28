@@ -30,6 +30,11 @@ class Sentence:
     start: float  # segundos
 
 
+def is_slow(voice: str) -> bool:
+    """Las voces nuevas tardan casi tanto como dura el audio; las argentinas, una quinta parte."""
+    return "Multilingual" in voice
+
+
 class VoiceEngine(Protocol):
     voices: dict[str, str]
 
@@ -40,13 +45,17 @@ class VoiceEngine(Protocol):
 
 
 class EdgeEngine:
-    voices = {"es-AR-ElenaNeural": "Elena (Argentina)", "es-AR-TomasNeural": "Tomás (Argentina)"}
+    # Las "Multilingual" son más nuevas pero no son argentinas. Andrew queda afuera: falló en 4 de 5 pruebas.
+    voices = {"es-AR-ElenaNeural": "Elena (Argentina)", "es-AR-TomasNeural": "Tomás (Argentina)",
+              "en-US-AvaMultilingualNeural": "Ava (mujer, voz nueva, tarda más)",
+              "en-US-EmmaMultilingualNeural": "Emma (mujer, voz nueva, tarda más)",
+              "en-US-BrianMultilingualNeural": "Brian (hombre, voz nueva, tarda más)"}
 
     async def synthesize(self, text: str, voice: str, rate: int, dest: Path) -> list[Sentence]:
         sentences: list[Sentence] = []
         size = 0
         try:
-            async with asyncio.timeout(180):
+            async with asyncio.timeout(45 + len(text) / 18):
                 speaker = edge_tts.Communicate(
                     text, voice, rate=f"{rate:+d}%", boundary="SentenceBoundary",
                     connect_timeout=15, receive_timeout=45)

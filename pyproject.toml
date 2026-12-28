@@ -1,6 +1,6 @@
 [project]
 name = "audiolibros"
-version = "1.1.0"
+version = "1.2.0"
 description = "Convierte libros en PDF en audiolibros MP3 con voz natural en español"
 requires-python = ">=3.12,<3.13"
 dependencies = [

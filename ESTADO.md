@@ -1,6 +1,6 @@
 # Estado de Audiolibros
 
-**Versión 1.1.0 (26/12/2026):** suma Google Drive. Anda de punta a punta. Publicada en
+**Versión 1.2.0 (28/12/2026):** suma las voces Ava, Emma y Brian (la nube, 1.1.0). La 1.1.0 había sumado Google Drive. Anda de punta a punta. Publicada en
 https://github.com/terabyteesquel-lab/audiolibros (repositorio público, ya cargado en Ajustes de fábrica).
 
 ## Qué es
@@ -28,6 +28,10 @@ App local para Windows: PDF → un MP3 por capítulo con voz argentina (edge-tts
   cualquier celular. La app copia a `Audiolibros` dentro del disco de Drive y Drive sube solo. Se descartó la API de
   Google (pide registrar la app, claves y permisos) y Firebase/Supabase (otro servicio que mantener). Sólo borra de la
   nube archivos que puso la app; borrar un libro en la PC no toca la copia. El QR queda como segunda opción.
+- **Voces nuevas (28/12/2026).** A Walter las argentinas le sonaron robóticas. Se sumaron las "Multilingual" Ava, Emma y
+  Brian, del mismo servicio gratis: sin tonada y más lentas (906 letras: Tomás 11-15 s, Emma 22-28, Brian 47-53, Ava 36
+  y una de más de 85). Por eso piden pedazos de 700 letras: los de 2400 no entran en los 5 minutos de Vercel. Andrew
+  quedó afuera por pedido de Walter: falló 4 de 5 veces.
 - **Actualizar** baja `audiolibros.zip` de la última release, comprueba la huella que informa GitHub y lo instala
   `lanzador.py` con la app cerrada. Si la nueva no arranca, vuelve a la anterior.
 - **Las viñetas de un cómic no se reordenan**: sólo se tocan las dos columnas cuando el PDF las trae mezcladas.

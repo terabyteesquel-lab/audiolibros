@@ -166,6 +166,36 @@ def test_si_la_voz_falla_avisa_y_no_pierde_lo_hecho(cloud, novel):
     assert turn(cloud, book_id) is False
 
 
+def test_las_voces_lentas_piden_pedazos_cortos(cloud, novel, monkeypatch):
+    slow = "en-US-AvaMultilingualNeural"
+    monkeypatch.setattr(cloud.engine, "voices", {slow: "Ava"})
+    book = load(cloud, novel)[0].json()
+    assert cloud.put(f"/api/libros/{book['id']}", json={"voice": slow}).status_code == 200
+    cloud.post(f"/api/libros/{book['id']}/generar")
+    assert turn(cloud, book["id"]) is False
+    assert max(map(len, cloud.engine.calls)) <= 700
+    assert cloud.get(f"/api/libros/{book['id']}").json()["status"] == "terminado"
+
+
+def test_una_falla_al_final_de_la_tanda_no_frena_el_libro(cloud, novel, errors, monkeypatch):
+    book = load(cloud, novel)[0].json()
+    cloud.post(f"/api/libros/{book['id']}/generar")
+    real, calls = cloud.engine.synthesize, []
+
+    async def late(*args):
+        calls.append(1)
+        if len(calls) == 1:
+            return await real(*args)
+        await asyncio.sleep(1.5)  # se pasa del tiempo de la tanda y encima falla
+        raise errors["service"]()
+
+    monkeypatch.setattr(cloud.engine, "synthesize", late)
+    assert turn(cloud, book["id"], turn=1) is True
+    monkeypatch.setattr(cloud.engine, "synthesize", real)
+    assert turn(cloud, book["id"]) is False
+    assert cloud.get(f"/api/libros/{book['id']}").json()["status"] == "terminado"
+
+
 def test_los_libros_van_de_a_uno(cloud, novel):
     first, second = (load(cloud, novel)[0].json()["id"] for _ in range(2))
     cloud.post(f"/api/libros/{first}/generar")

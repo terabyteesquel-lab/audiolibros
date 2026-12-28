@@ -92,7 +92,8 @@ class Turn:
                 continue
             chunks = []
             if not has_audio(book, chapter):
-                chunks = audio.split_chunks(await asyncio.to_thread(read_text, self.store, self.path, chapter["id"]))
+                text = await asyncio.to_thread(read_text, self.store, self.path, chapter["id"])
+                chunks = audio.split_chunks(text, audio.chunk_limit(book["voice"]))
                 if not chunks:
                     continue  # un capítulo sin letras no tiene nada para leer
             plan.append((chapter, chunks))
@@ -129,7 +130,12 @@ class Turn:
         async def reader() -> None:
             while queue and self.elapsed < self.turn:
                 key, chunk = queue.pop(0)
-                made[key] = await self._fetch(book, key, chunk)
+                try:
+                    made[key] = await self._fetch(book, key, chunk)
+                except VoiceError:
+                    if self.elapsed + self.waits[-1] < self.turn or self.done == self.initial:
+                        raise
+                    return  # se acabó el tiempo y la tanda avanzó: este lo pide la próxima
                 self.done += len(chunk)
                 await self._report(chapter)
 
@@ -155,8 +161,8 @@ class Turn:
                     raise VoiceError("El audio llegó incompleto.")
                 break
             except VoiceError:
-                if wait is None:
-                    raise
+                if wait is None or self.elapsed + wait >= self.turn:
+                    raise  # sin tiempo para otro intento antes de que Vercel corte
                 await asyncio.sleep(wait)
         file_id = await asyncio.to_thread(self.drive.upload, dest, f"{key}.mp3", book["work"])
         fragment = {"file": file_id, "pauses": audio.paragraph_starts(chunk, sentences)}

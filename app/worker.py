@@ -108,7 +108,7 @@ class Worker:
         pending = []
         for chapter in book.included:
             if not book.is_done(chapter):
-                chunks = audio.split_chunks(book.text(chapter))
+                chunks = audio.split_chunks(book.text(chapter), audio.chunk_limit(book.data["voice"]))
                 if chunks:
                     pending.append((chapter, chunks))
         if not any(c for c in book.included) or (not pending and not any(book.audio_path(c) for c in book.included)):

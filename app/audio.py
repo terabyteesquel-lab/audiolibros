@@ -13,13 +13,14 @@ from mutagen.id3 import APIC, ID3, TALB, TCON, TIT2, TLAN, TPE1, TRCK
 from mutagen.mp3 import MP3
 
 from .archivos import discard, replace_file
-from .voice import Sentence
+from .voice import Sentence, is_slow
 
 SAMPLE_RATE = 24_000  # la calidad en que entrega el audio el servicio
 BYTES_PER_SECOND = SAMPLE_RATE * 2
 # La voz ya hace ~1 s entre oraciones; esto se SUMA entre párrafos.
 PARAGRAPH_PAUSE = 0.35
 MAX_CHARS = 2400  # unos 3 minutos: pocas conexiones y poco que rehacer si se corta
+SLOW_CHARS = 700  # con las voces lentas, un pedido más largo no entra en los 5 minutos que da la nube
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 ABBREVIATIONS = re.compile(
@@ -57,6 +58,10 @@ def split_long(sentence: str, limit: int) -> list[str]:
 
 def speakable(text: str) -> bool:
     return bool(re.search(r"[^\W_]", text))
+
+
+def chunk_limit(voice: str) -> int:
+    return min(SLOW_CHARS, MAX_CHARS) if is_slow(voice) else MAX_CHARS
 
 
 def split_chunks(text: str, limit: int = MAX_CHARS) -> list[str]:

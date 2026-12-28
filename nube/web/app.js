@@ -727,7 +727,7 @@ function showHelp() {
   view.innerHTML = `<section class="card"><h1>Cómo se usa</h1><ol class="steps">
     <li><b>Cargá el PDF</b> en la Biblioteca. La app saca el texto y arma los capítulos.</li>
     <li><b>Revisá los capítulos.</b> Destildá los que no quieras, cambiales el nombre o tocá “Texto” para corregir lo que se va a leer.</li>
-    <li><b>Elegí la voz y la velocidad</b>, y tocá “Escuchar una muestra”.</li>
+    <li><b>Elegí la voz y la velocidad</b>, y tocá “Escuchar una muestra”. Elena y Tomás son argentinos y rápidos. Ava, Emma y Brian son voces más nuevas, sin tonada argentina, y tardan bastante más en generar.</li>
     <li><b>Tocá “Generar el audiolibro”.</b> Se hace en la nube: podés cerrar la app y volver más tarde.</li>
     <li><b>Escuchalo</b> desde cualquier aparato donde entres con tu cuenta. Recuerda por dónde ibas.</li></ol></section>
     <section class="card"><h2>Escuchar sin internet</h2>
