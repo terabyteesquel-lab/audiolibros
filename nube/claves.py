@@ -40,8 +40,10 @@ def put(name: str, value: str) -> None:
     run = lambda *args, **more: subprocess.run(["vercel.cmd", "env", *args], cwd=OUT, env=env,
                                                capture_output=True, **more)
     run("rm", name, "production", "--yes")
-    if run("add", name, "production", input=value.encode()).returncode:
-        sys.exit(f"No se pudo cargar {name} en Vercel.")
+    done = run("add", name, "production", input=value.encode())
+    if done.returncode:
+        reason = (done.stdout + done.stderr).decode("utf-8", "replace").replace(value, "(clave)")
+        sys.exit(f"No se pudo cargar {name} en Vercel.\n{reason[-800:]}")
     print(f"Cargada: {name}")
 
 
