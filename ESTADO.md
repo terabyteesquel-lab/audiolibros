@@ -53,8 +53,14 @@ quiere poner tarjeta), y también convertir en GitHub Actions: sus reglas no per
 - Probar en la PC sin cuentas: `python -m nube.local`. Pruebas contra la base real: `firebase emulators:exec --config
   nube/firebase.json --only firestore --project demo-audiolibros "... pytest tests/test_en_la_nube.py -k firestore"`.
 - Publicar: subir `nube/version.json` (número y novedades) y `python -m nube.publicar`.
-- **Falta:** cargar las dos claves de Google (`python -m nube.claves`), y recién ahí probar en línea con un libro real:
-  el encadenado de tandas, la subida a Drive desde el celular y cuánto tarda en armar un capítulo largo.
+- **Google configurado el 28/12/2026:** app en producción (así el permiso no vence cada semana), claves en Vercel. Para
+  publicar, Google exigió página principal, `privacidad.html` y el dominio autorizado.
+- **Probada en línea el 28/12/2026** con el cómic de 125 páginas, la voz de Tomás y la app cerrada: 19 capítulos, 80 min
+  de audio en unos 12 minutos, 4 tandas encadenadas, sin errores. Los 19 MP3 coinciden en duración, número y portada.
+  Walter entró desde el celular.
+- **Falta que Walter confirme en el celular:** escuchar con la pantalla bloqueada, descargar y usarla sin internet.
+- En su Drive hay dos carpetas "Audiolibros": una la creó la app de la PC y otra la de la nube, que por el permiso
+  limitado no puede ver la primera.
 
 ## Pendiente
 
