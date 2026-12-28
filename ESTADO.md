@@ -62,6 +62,8 @@ quiere poner tarjeta), y también convertir en GitHub Actions: sus reglas no per
 - **Probada en línea el 28/12/2026** con el cómic de 125 páginas, la voz de Tomás y la app cerrada: 19 capítulos, 80 min
   de audio en unos 12 minutos, 4 tandas encadenadas, sin errores. Los 19 MP3 coinciden en duración, número y portada.
   Walter entró desde el celular.
+- **Voces nuevas en línea (28/12/2026):** Brian y Ava probadas con PDF cortos. Ava hizo unos 11 min de audio en unos
+  5 y medio: un libro de 80 min llevaría cerca de 40, contra 12 de Tomás. Emma sólo se probó en la PC.
 - **Falta que Walter confirme en el celular:** escuchar con la pantalla bloqueada, descargar y usarla sin internet.
 - En su Drive hay dos carpetas "Audiolibros": una la creó la app de la PC y otra la de la nube, que por el permiso
   limitado no puede ver la primera.
