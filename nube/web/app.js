@@ -155,7 +155,7 @@ function showLogin(message = "") {
     <p>Convertí tus PDF en audiolibros y escuchalos en cualquier celular.</p>
     ${message ? `<p class="notice">${esc(message)}</p>` : ""}
     <p><a class="button primary" href="/api/entrar">Entrar con Google</a></p>
-    <p class="soft small">Los libros se guardan en tu propio Google Drive. La app ve sólo los archivos que crea ella.</p></section>`;
+    <p class="soft small">Los libros se guardan en tu propio Google Drive. La app ve sólo los archivos que crea ella. <a href="/privacidad.html">Privacidad</a></p></section>`;
 }
 
 // ------------------------------------------------------------- biblioteca --
